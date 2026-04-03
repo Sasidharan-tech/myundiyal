@@ -1,66 +1,64 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { FiZap } from "react-icons/fi";
+import BannerSlider from "@/components/BannerSlider";
+import CategoryList from "@/components/CategoryList";
+import ProductGrid from "@/components/ProductGrid";
+import SearchBar from "@/components/SearchBar";
+import Header from "@/components/Header";
+import { categories, products } from "@/data/products";
 
 export default function Home() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((item) => {
+      const query = searchTerm.trim().toLowerCase();
+      if (!query) {
+        return true;
+      }
+
+      return (
+        item.title.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query)
+      );
+    });
+  }, [searchTerm]);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="screen-container pb-nav">
+      <Header title="MyCart" />
+
+      <SearchBar value={searchTerm} onChange={setSearchTerm} />
+
+      <section className="section-gap">
+        <BannerSlider />
+      </section>
+
+      <section className="section-gap">
+        <div className="section-title-wrap">
+          <h2 className="section-title">Categories</h2>
+          <Link className="section-link" href="/categories">
+            View All
+          </Link>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <CategoryList categories={categories} />
+      </section>
+
+      <section className="section-gap">
+        <div className="section-title-wrap">
+          <h2 className="section-title">
+            <FiZap className="me-1" /> New Arrival
+          </h2>
+          <Link className="section-link" href="/categories">
+            View All
+          </Link>
         </div>
-      </main>
-    </div>
+        <ProductGrid products={filteredProducts} variant="box" />
+      </section>
+    </main>
   );
 }
